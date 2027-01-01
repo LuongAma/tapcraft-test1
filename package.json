@@ -1,0 +1,17 @@
+{
+    "name": "tapcraft-test1",
+    "type": "3d",
+    "version": "4.0.0",
+    "uuid": "8deeed5f-ac45-4122-8122-0f967a161099",
+    "creator": {
+        "version": "4.0.0",
+        "dependencies": {}
+    },
+    "private": true,
+    "dependencies": {
+        "tapcraft": "npm:com.amanotes.tapcraft-kit@^2.3.0"
+    },
+    "devDependencies": {
+        "typescript": "^5.7.3"
+    }
+}

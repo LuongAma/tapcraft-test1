@@ -1,0 +1,58 @@
+<%- include(versionCheckTemplate, { version: '1.0.0'}) %>
+// Tap Craft kit: `tapcraft build` adds globalThis.__TAPCRAFT_GAME__ (game.json id, orientation, orientations) as the
+// first line of the built application.js on every build, so the values follow game.json (kit lib/game-env.mjs).
+let cc;
+export class Application {
+    constructor () {
+        this.settingsPath = '<%= settingsJsonPath %>';
+        this.showFPS = <%= showFPS %>;
+    }
+    
+    init (engine) {
+        cc = engine;
+        cc.game.onPostBaseInitDelegate.add(this.onPostInitBase.bind(this));
+        cc.game.onPostSubsystemInitDelegate.add(this.onPostSystemInit.bind(this));
+    }
+
+    // Tap Craft kit: apply the content config the hub
+    // puts in the boot snapshot (globalThis.__TAPCRAFT__, protocol 2) before assetManager.init(). Outside the hub, keep the build values.
+    onPostInitBase () {
+        const snapshot = globalThis.__TAPCRAFT__;
+        const c = snapshot && snapshot.content;
+        if (!c) return;
+        if (c.cdn) {
+            const id = snapshot.game && snapshot.game.id;
+            if (id) {
+                const server = c.cdn.replace(/\/?$/, '/') + 'miniapps/' + id + '/';
+                cc.settings.overrideSettings('assets', 'server', server);
+            }
+        }
+        if (c.bundles) {
+            const vers = Object.assign({}, cc.settings.querySettings('assets', 'bundleVers') || {}, c.bundles);
+            cc.settings.overrideSettings('assets', 'bundleVers', vers);
+            const names = new Set(cc.settings.querySettings('assets', 'remoteBundles') || []);
+            Object.keys(c.bundles).forEach((n) => names.add(n));
+            (c.remoteBundles || []).forEach((n) => names.add(n));
+            cc.settings.overrideSettings('assets', 'remoteBundles', Array.from(names));
+        }
+    }
+
+    onPostSystemInit () {
+        // do custom logic
+    }
+
+    start () {
+        return cc.game.init({
+            debugMode: <%= debugMode %> ? cc.DebugMode.INFO : cc.DebugMode.ERROR,
+            settingsPath: this.settingsPath,
+            overrideSettings: {
+                // assets: {
+                //      preloadBundles: [{ bundle: 'main', version: 'xxx' }],
+                // }
+                profiling: {
+                    showFPS: this.showFPS,
+                }
+            }
+        }).then(() => cc.game.run());
+    }
+}
