@@ -1,0 +1,11 @@
+{
+  "id": "tapcraft-test1",
+  "orientation": "portrait",
+  "local": [
+    "main"
+  ],
+  "prefetch": [],
+  "budgets": {
+    "packMB": 20
+  }
+}
